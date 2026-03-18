@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finanalyze Pro + Analytics</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { colors: { darkBg: '#0f172a', darkCard: '#1e293b' } } }
+        }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; transition: all 0.3s ease; }
+        .glass-card { @apply bg-white dark:bg-slate-800/50 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-sm; }
+    </style>
+</head>
+
+<body class="bg-slate-50 dark:bg-darkBg text-slate-800 dark:text-slate-100 min-h-screen">
+
+    <header class="bg-white dark:bg-darkCard border-b dark:border-slate-700 sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="bg-indigo-600 p-1.5 rounded-lg text-white">
+                    <i data-lucide="line-chart" class="w-6 h-6"></i>
+                </div>
+                <span class="text-xl font-bold tracking-tight dark:text-white">Finanalyze <span class="text-indigo-500">Analytics</span></span>
+            </div>
+            <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                <i data-lucide="moon" class="w-5 h-5 hidden dark:block text-yellow-400"></i>
+                <i data-lucide="sun" class="w-5 h-5 block dark:hidden text-slate-600"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-10 max-w-7xl">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <aside class="lg:col-span-4 space-y-6">
+                <section class="glass-card p-6 rounded-2xl">
+                    <h2 class="text-sm font-bold uppercase tracking-widest text-indigo-500 mb-6 flex items-center gap-2">
+                        <i data-lucide="settings-2" class="w-4 h-4"></i> Parâmetros
+                    </h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Investimento (CAPEX)</label>
+                            <input type="number" id="capex" class="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none dark:text-white" value="50000" oninput="calculate()">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Custo Fixo</label>
+                                <input type="number" id="opex" class="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none dark:text-white" value="4000" oninput="calculate()">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Marketing</label>
+                                <input type="number" id="mkt" class="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none dark:text-white" value="2000" oninput="calculate()">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Receita Mensal</label>
+                            <input type="number" id="revenue" class="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none dark:text-white" value="15000" oninput="calculate()">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Margem de Lucro (%)</label>
+                            <input type="number" id="margin" class="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none dark:text-white" value="40" oninput="calculate()">
+                        </div>
+                    </div>
+                </section>
+            </aside>
+
+            <div class="lg:col-span-8 space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="glass-card p-5 rounded-2xl border-l-4 border-l-indigo-500">
+                        <p class="text-xs text-slate-400 font-bold uppercase">ROI Anual</p>
+                        <h3 id="res-roi" class="text-2xl font-bold text-slate-800 dark:text-white">0%</h3>
+                    </div>
+                    <div class="glass-card p-5 rounded-2xl border-l-4 border-l-emerald-500">
+                        <p class="text-xs text-slate-400 font-bold uppercase">Lucro Mensal</p>
+                        <h3 id="res-profit" class="text-2xl font-bold text-emerald-600">R$ 0,00</h3>
+                    </div>
+                    <div class="glass-card p-5 rounded-2xl border-l-4 border-l-amber-500">
+                        <p class="text-xs text-slate-400 font-bold uppercase">Payback</p>
+                        <h3 id="res-payback" class="text-2xl font-bold text-slate-800 dark:text-white">---</h3>
+                    </div>
+                </div>
+
+                <section class="glass-card p-6 rounded-2xl">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="font-bold text-slate-800 dark:text-white">Curva de Recuperação (24 meses)</h3>
+                        <span class="text-[10px] bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded text-slate-500">Projeção Linear</span>
+                    </div>
+                    <div class="h-[350px] w-full">
+                        <canvas id="paybackChart"></canvas>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+        let myChart = null;
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            updateChartTheme();
+        }
+
+        function calculate() {
+            const capex = parseFloat(document.getElementById('capex').value) || 0;
+            const opex = parseFloat(document.getElementById('opex').value) || 0;
+            const mkt = parseFloat(document.getElementById('mkt').value) || 0;
+            const revenue = parseFloat(document.getElementById('revenue').value) || 0;
+            const margin = parseFloat(document.getElementById('margin').value) || 0;
+
+            const netProfit = (revenue * (margin / 100)) - (opex + mkt);
+            const roi = capex > 0 ? ((netProfit * 12) / capex) * 100 : 0;
+            const payback = netProfit > 0 ? capex / netProfit : 0;
+
+            // Update Cards
+            document.getElementById('res-roi').innerText = `${roi.toFixed(1)}%`;
+            document.getElementById('res-profit').innerText = netProfit.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('res-payback').innerText = payback > 0 ? `${payback.toFixed(1)} meses` : '---';
+
+            updateChart(capex, netProfit);
+        }
+
+        function updateChart(capex, monthlyProfit) {
+            const ctx = document.getElementById('paybackChart').getContext('2d');
+            const labels = Array.from({length: 25}, (_, i) => i);
+            const data = labels.map(m => (monthlyProfit * m) - capex);
+
+            if (myChart) myChart.destroy();
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#94a3b8' : '#64748b';
+            const gridColor = isDark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(100, 116, 139, 0.1)';
+
+            myChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels.map(l => `Mês ${l}`),
+                    datasets: [{
+                        label: 'Saldo Acumulado',
+                        data: data,
+                        borderColor: '#6366f1',
+                        backgroundColor: (context) => {
+                            const chart = context.chart;
+                            const {ctx, chartArea} = chart;
+                            if (!chartArea) return null;
+                            const gradient = ctx.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
+                            gradient.addColorStop(0, 'rgba(99, 102, 241, 0)');
+                            gradient.addColorStop(1, 'rgba(99, 102, 241, 0.2)');
+                            return gradient;
+                        },
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 3,
+                        pointRadius: 0,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            callbacks: {
+                                label: (ctx) => `Saldo: R$ ${ctx.raw.toLocaleString('pt-BR')}`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: gridColor },
+                            ticks: { color: textColor, callback: (v) => 'R$ ' + v.toLocaleString('pt-BR') }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: textColor, maxRotation: 0, autoSkip: true, maxTicksLimit: 8 }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateChartTheme() {
+            if (myChart) calculate(); // Recalcula para redesenhar com as cores do tema
+        }
+
+        window.onload = calculate;
+    </script>
+</body>
+</html>
